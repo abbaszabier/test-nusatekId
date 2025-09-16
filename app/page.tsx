@@ -1,7 +1,55 @@
+"use client";
+
+import React from "react";
 import Image from "next/image";
 import styles from "./page.module.css";
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+
+interface User {
+  name: string;
+  email: string;
+  phone: string;
+}
 
 export default function Home() {
+  const [user, setUser] = React.useState<User | null>(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch("/api/user");
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+        } else {
+          window.location.href = "/login";
+        }
+      } catch (error) {
+        window.location.href = "/login";
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+      window.location.href = "/login";
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div>Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       <main className={styles.main}>
@@ -19,6 +67,13 @@ export default function Home() {
           </li>
           <li>Save and see your changes instantly.</li>
         </ol>
+
+        <h2>Welcome, {user.name}!</h2>
+        <p>
+          You are logged in with the email: {user.email} and phone: {user.phone}
+        </p>
+
+        <Button onClick={handleLogout}>Logout</Button>
 
         <div className={styles.ctas}>
           <a
